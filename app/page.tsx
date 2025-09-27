@@ -1,103 +1,101 @@
-import Image from "next/image";
+'use client'
+import React from 'react'
+import { useState } from 'react';
 
-export default function Home() {
+const page = () => {
+
+  type Cell = 'X' | 'O' | null;
+
+  let board: Cell[][] = []; // board is array of rows
+  for (let i = 0; i < 3; i++) {
+    let row: Cell[] = []; // row is an array of Cell
+    for (let j = 0; j < 3; j++) {
+      row.push(null);
+    }
+    board.push(row);
+  }
+
+  const [boardState, setBoardState] = useState(board);
+
+  // type currentPlayer = 'X' | 'O'; 
+  const [currentPlayer, setCurrentPlayer] = useState<Cell>("X");
+
+
+
+  // funciton to handle user input
+  const handleClick = (rowIndex: number, colIndex: number) => {
+
+    //does two thigs, updates board state with x/o
+    //toggles player
+
+    //==========================start=======================
+
+    //gotta make a new board copy, so we can safely change, maybe its like how we store temp while swapping in java
+    //copy board
+
+    // !!!!!!!!!!!!!! wrong !!!!!!!!!!!!!!!!! dont copy from initial board, copoy the updated boardstate dumbass
+    //const newBoard = board.map(rows => [...rows])
+    const newBoard = boardState.map(row => [...row]);
+    //before handling click check if the move is valid, i.e, cell is empty
+    //check in bored state, not board
+    if (boardState[rowIndex][colIndex] != null) {
+      return //early return
+    }
+
+    //handle click now
+
+    // if(currentPlayer == 'X'){
+    //   setCurrentPlayer('O');
+    // }
+    //   !!!!!!!!!!! this was hilariously wrong, never do this again !!!!!!!!!!!!!!! 
+
+    //to handle click, 1st thing is set the current players symbol in the new board!!!!!!!!1
+    newBoard[rowIndex][colIndex] = currentPlayer;
+
+    //update the board, by updating the board state with the newBoard
+    setBoardState(newBoard);
+
+    //okay, so new board has the value X or O now in a valid cell, we need to toggle the player
+    //check who is currentplayer, and update with other
+    if (currentPlayer === 'X') {
+      setCurrentPlayer("O")1
+    } else {
+      setCurrentPlayer("X");
+    }
+
+  }
+
+  //================ winning / losing logic ========================
+  //winning/losing - if any row/col/diagonal filled with consecutive X or O, the respective player wins, other loses
+  //game end - if all cells filled, and no win/lose, end game 
+  
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div style={{ display: "inline-block", padding: '13px', height: '100vh', width: "100vw", backgroundColor: "grey" }}>
+      {boardState.map((row, rowIndex) => (
+        <div key={rowIndex} style={{ display: "flex" }}>
+          {row.map((cell, colIndex) => (
+            <div
+              onClick={() => handleClick(rowIndex, colIndex)}  //wrap the on click in a anonymous function without arguments, so that it doesnt run immediately as code execute, it only runs when the button is clicked, when click, react calls the wrapper function, this wrapper function points to the actual funciton
+              key={colIndex}
+              style={{
+                width: 50,
+                height: 50,
+                border: "1px solid grey",
+                display: "flex",
+                justifyContent: "center",
+                backgroundColor: "pink",
+                alignItems: "center",
+                fontSize: "24px",
+              }}
+            >
+              {cell}
+            </div>
+          ))}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      ))}
     </div>
   );
 }
+
+export default page
