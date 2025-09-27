@@ -58,7 +58,7 @@ const page = () => {
     //okay, so new board has the value X or O now in a valid cell, we need to toggle the player
     //check who is currentplayer, and update with other
     if (currentPlayer === 'X') {
-      setCurrentPlayer("O")1
+      setCurrentPlayer("O")
     } else {
       setCurrentPlayer("X");
     }
