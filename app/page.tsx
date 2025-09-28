@@ -1,4 +1,5 @@
 'use client'
+import { Bona_Nova } from 'next/font/google';
 import React from 'react'
 import { useState } from 'react';
 
@@ -36,6 +37,7 @@ const page = () => {
     // !!!!!!!!!!!!!! wrong !!!!!!!!!!!!!!!!! dont copy from initial board, copoy the updated boardstate dumbass
     //const newBoard = board.map(rows => [...rows])
     const newBoard = boardState.map(row => [...row]);
+
     //before handling click check if the move is valid, i.e, cell is empty
     //check in bored state, not board
     if (boardState[rowIndex][colIndex] != null) {
@@ -55,6 +57,18 @@ const page = () => {
     //update the board, by updating the board state with the newBoard
     setBoardState(newBoard);
 
+    //check winner 
+    const result = checkWinner(newBoard);
+
+    if (result === 'X' || result === 'O') {
+      alert(result + " wins!"); // show winner
+      // optionally, reset board or disable further clicks
+    } else if (result === 'Tie') {
+      alert("It's a tie!");
+      setBoardState(board);
+    }
+
+
     //okay, so new board has the value X or O now in a valid cell, we need to toggle the player
     //check who is currentplayer, and update with other
     if (currentPlayer === 'X') {
@@ -68,7 +82,38 @@ const page = () => {
   //================ winning / losing logic ========================
   //winning/losing - if any row/col/diagonal filled with consecutive X or O, the respective player wins, other loses
   //game end - if all cells filled, and no win/lose, end game 
-  
+
+  const checkWinner = (boardState: Cell[][]): Cell | 'Tie' | null => {
+
+    for (let row of boardState) {
+      if (row[0] !== null && row[0] == row[1] && row[1] == row[2]) {
+        return row[0];
+      }
+    }
+    for (let col = 0; col < 3; col++) {
+      if (
+        boardState[0][col] !== null &&
+        boardState[0][col] == boardState[1][col] &&
+        boardState[1][col] == boardState[2][col]
+      ) {
+        return boardState[0][col];
+      }
+    }
+    if (boardState[0][0] != null &&
+      boardState[0][0] == boardState[1][1] &&
+      boardState[1][1] == boardState[2][2]
+    ) { return boardState[0][0] }
+
+    if (boardState[2][0] != null &&
+      boardState[2][0] == boardState[1][1] &&
+      boardState[1][1] == boardState[0][2]
+    ) { return boardState[2][0] }
+
+    if (boardState.every(row => row.every(cell => cell !== null))) return 'Tie';
+    return null; // <---- THIS LINE IS REQUIRED
+  };
+
+
 
   return (
     <div style={{ display: "inline-block", padding: '13px', height: '100vh', width: "100vw", backgroundColor: "grey" }}>
